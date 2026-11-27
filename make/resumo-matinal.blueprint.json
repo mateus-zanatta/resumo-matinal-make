@@ -1,0 +1,540 @@
+{
+  "name": "Resumo Matinal",
+  "flow": [
+    {
+      "id": 1,
+      "module": "util:SetVariables",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "variables": [
+          {
+            "name": "nome",
+            "value": "Seu nome"
+          },
+          {
+            "name": "cidade_nome",
+            "value": "Pelotas"
+          },
+          {
+            "name": "cidade_coord",
+            "value": "-31.7654,-52.3376"
+          },
+          {
+            "name": "fuso",
+            "value": "America/Sao_Paulo"
+          },
+          {
+            "name": "email_destino",
+            "value": "seu_email@gmail.com"
+          },
+          {
+            "name": "calendario_id",
+            "value": "primary"
+          },
+          {
+            "name": "limite_chuva",
+            "value": "50"
+          },
+          {
+            "name": "modo_demo",
+            "value": "nao"
+          }
+        ],
+        "scope": "roundtrip"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "⚙️ Configuração"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "mapper": null,
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "🔀 Clima · Agenda · Envio"
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 3,
+              "module": "http:ActionSendDataAPIKeyAuth",
+              "version": 3,
+              "parameters": {
+                "handleErrors": false
+              },
+              "mapper": {
+                "serializeUrl": false,
+                "headers": [],
+                "parseResponse": true,
+                "shareCookies": false,
+                "ca": "",
+                "rejectUnauthorized": true,
+                "followRedirect": true,
+                "useQuerystring": false,
+                "gzip": true,
+                "useMtls": false,
+                "followAllRedirects": false,
+                "url": "https://api.weatherapi.com/v1/forecast.json",
+                "method": "get",
+                "qs": [
+                  {
+                    "name": "q",
+                    "value": "{{1.cidade_coord}}"
+                  },
+                  {
+                    "name": "days",
+                    "value": "1"
+                  },
+                  {
+                    "name": "lang",
+                    "value": "pt"
+                  },
+                  {
+                    "name": "aqi",
+                    "value": "no"
+                  },
+                  {
+                    "name": "alerts",
+                    "value": "no"
+                  }
+                ],
+                "bodyType": "",
+                "timeout": 15
+              },
+              "metadata": {
+                "designer": {
+                  "x": 600,
+                  "y": -350,
+                  "name": "🌦️ WeatherAPI · previsão de hoje"
+                }
+              },
+              "onerror": [
+                {
+                  "id": 30,
+                  "module": "builtin:Ignore",
+                  "version": 1,
+                  "metadata": {
+                    "designer": {
+                      "x": 600,
+                      "y": -650
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": 4,
+              "module": "util:SetVariable2",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "name": "clima_status",
+                "scope": "roundtrip",
+                "value": "{{3.statusCode}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 900,
+                  "y": -350,
+                  "name": "📍 Guardar código HTTP do clima"
+                }
+              }
+            },
+            {
+              "id": 5,
+              "module": "util:SetVariables",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "variables": [
+                  {
+                    "name": "condicao",
+                    "value": "{{3.data.forecast.forecastday[1].day.condition.text}}"
+                  },
+                  {
+                    "name": "temp_agora",
+                    "value": "{{round(3.data.current.temp_c)}}"
+                  },
+                  {
+                    "name": "temp_min",
+                    "value": "{{round(3.data.forecast.forecastday[1].day.mintemp_c)}}"
+                  },
+                  {
+                    "name": "temp_max",
+                    "value": "{{round(3.data.forecast.forecastday[1].day.maxtemp_c)}}"
+                  },
+                  {
+                    "name": "chance_chuva",
+                    "value": "{{parseNumber(toString(3.data.forecast.forecastday[1].day.daily_chance_of_rain); \".\")}}"
+                  },
+                  {
+                    "name": "horas_chuva",
+                    "value": "{{replace(join(map(3.data.forecast.forecastday[1].hour; \"time\"; \"will_it_rain\"; \"1\"); \", \"); /\\d\\d\\d\\d-\\d\\d-\\d\\d (\\d\\d):\\d\\d/g; \"$1h\")}}"
+                  },
+                  {
+                    "name": "emoji_clima",
+                    "value": "{{if(parseNumber(toString(3.data.forecast.forecastday[1].day.daily_chance_of_rain); \".\") >= parseNumber(1.limite_chuva; \".\"); \"☔\"; \"☀️\")}}"
+                  },
+                  {
+                    "name": "dicas",
+                    "value": "{{if(parseNumber(toString(3.data.forecast.forecastday[1].day.daily_chance_of_rain); \".\") >= parseNumber(1.limite_chuva; \".\"); \"☔ Leve guarda-chuva. \"; \"\")}}{{if(3.data.forecast.forecastday[1].day.mintemp_c <= 12; \"🧥 Manhã fria — leve um casaco. \"; \"\")}}{{if(3.data.forecast.forecastday[1].day.maxtemp_c >= 30; \"🥵 Dia quente — beba bastante água. \"; \"\")}}{{if(3.data.forecast.forecastday[1].day.uv >= 8; \"🧴 UV muito alto — use protetor solar.\"; \"\")}}"
+                  }
+                ],
+                "scope": "roundtrip"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1200,
+                  "y": -350,
+                  "name": "🧮 Transformar dados do clima"
+                }
+              },
+              "filter": {
+                "name": "Só segue se a API respondeu 200",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{3.statusCode}}",
+                      "o": "number:equal",
+                      "b": "200"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "id": 6,
+              "module": "util:SetVariables",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "variables": [
+                  {
+                    "name": "clima_html",
+                    "value": "<table role='presentation' width='100%' cellpadding='0' cellspacing='0'><tr><td align='center' style='padding:4px 0 0'><div style='font-size:46px;line-height:1.1;font-weight:bold;color:#0f172a'>{{5.temp_agora}}°C</div><div style='font-size:15px;color:#475569;margin-top:6px'>{{5.condicao}}</div></td></tr><tr><td align='center' style='padding:14px 0 2px'><span style='display:inline-block;margin:3px;padding:6px 12px;border-radius:999px;font-size:13px;background:#eff6ff;color:#1d4ed8'>Mín {{5.temp_min}}°C</span><span style='display:inline-block;margin:3px;padding:6px 12px;border-radius:999px;font-size:13px;background:#fef2f2;color:#b91c1c'>Máx {{5.temp_max}}°C</span><span style='display:inline-block;margin:3px;padding:6px 12px;border-radius:999px;font-size:13px;background:#ecfeff;color:#0e7490'>☔ {{5.chance_chuva}}% de chuva</span></td></tr><tr><td align='center' style='padding:6px 0 0;font-size:13px;color:#64748b'>Horários com chuva: {{ifempty(5.horas_chuva; \"nenhum\")}}</td></tr><tr><td style='padding:14px 0 0'><div style='background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 16px;text-align:center;font-size:14px;color:#334155'>{{ifempty(5.dicas; \"👍 Nada de especial para se preparar hoje.\")}}</div></td></tr></table>"
+                  }
+                ],
+                "scope": "roundtrip"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1500,
+                  "y": -350,
+                  "name": "🧱 Montar bloco HTML do clima"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 7,
+              "module": "google-calendar:makeApiCall",
+              "version": 5,
+              "parameters": {},
+              "mapper": {
+                "url": "/v3/calendars/{{1.calendario_id}}/events",
+                "method": "GET",
+                "headers": [],
+                "qs": [
+                  {
+                    "key": "timeMin",
+                    "value": "{{formatDate(now; \"YYYY-MM-DD[T00:00:00]Z\"; 1.fuso)}}"
+                  },
+                  {
+                    "key": "timeMax",
+                    "value": "{{formatDate(addDays(now; 7); \"YYYY-MM-DD[T23:59:59]Z\"; 1.fuso)}}"
+                  },
+                  {
+                    "key": "singleEvents",
+                    "value": "true"
+                  },
+                  {
+                    "key": "orderBy",
+                    "value": "startTime"
+                  },
+                  {
+                    "key": "eventTypes",
+                    "value": "default"
+                  },
+                  {
+                    "key": "timeZone",
+                    "value": "{{1.fuso}}"
+                  },
+                  {
+                    "key": "maxResults",
+                    "value": "50"
+                  }
+                ],
+                "body": ""
+              },
+              "metadata": {
+                "designer": {
+                  "x": 600,
+                  "y": 0,
+                  "name": "📅 Google Agenda · hoje + 7 dias"
+                }
+              },
+              "onerror": [
+                {
+                  "id": 31,
+                  "module": "builtin:Ignore",
+                  "version": 1,
+                  "metadata": {
+                    "designer": {
+                      "x": 600,
+                      "y": 275
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": 8,
+              "module": "builtin:BasicFeeder",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "array": "{{7.body.items}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 900,
+                  "y": 0,
+                  "name": "🔁 Para cada evento"
+                }
+              }
+            },
+            {
+              "id": 9,
+              "module": "util:TextAggregator",
+              "version": 1,
+              "parameters": {
+                "feeder": 8,
+                "rowSeparator": "\n"
+              },
+              "mapper": {
+                "value": "<tr><td style='padding:12px 2px;border-bottom:1px solid #f1f5f9'><table role='presentation' width='100%' cellpadding='0' cellspacing='0'><tr><td width='86' valign='top'><span style='display:inline-block;width:76px;padding:5px 0;border-radius:999px;text-align:center;font-size:12px;font-weight:bold;background:{{if(ifempty(8.start.date; substring(8.start.dateTime; 0; 10)) = formatDate(now; \"YYYY-MM-DD\"; 1.fuso); \"#4f46e5\"; \"#eef2ff\")}};color:{{if(ifempty(8.start.date; substring(8.start.dateTime; 0; 10)) = formatDate(now; \"YYYY-MM-DD\"; 1.fuso); \"#ffffff\"; \"#4338ca\")}}'>{{if(ifempty(8.start.date; substring(8.start.dateTime; 0; 10)) = formatDate(now; \"YYYY-MM-DD\"; 1.fuso); \"Hoje\"; if(ifempty(8.start.date; substring(8.start.dateTime; 0; 10)) = formatDate(addDays(now; 1); \"YYYY-MM-DD\"; 1.fuso); \"Amanhã\"; formatDate(parseDate(ifempty(8.start.date; substring(8.start.dateTime; 0; 10)); \"YYYY-MM-DD\"; 1.fuso); \"DD/MM\"; 1.fuso)))}}</span></td><td valign='top' style='padding-left:6px'><div style='font-size:15px;font-weight:bold;color:#0f172a'>{{if(contains(lower(ifempty(8.summary; \"\")); \"prova\") | contains(lower(ifempty(8.summary; \"\")); \"trabalho\"); \"📝 \"; \"\")}}{{if(1.modo_demo = \"sim\"; \"🔒 Compromisso\"; escapeHTML(ifempty(8.summary; \"sem título\")))}}</div><div style='font-size:13px;color:#64748b;margin-top:3px'>{{if(8.start.date; \"Dia todo\"; formatDate(8.start.dateTime; \"HH:mm\"; 1.fuso))}}{{if(8.start.date; \"\"; formatDate(8.end.dateTime; \"[ – ]HH:mm\"; 1.fuso))}}{{if(8.hangoutLink; \" · 🎥 Meet\"; \"\")}}</div></td></tr></table></td></tr>"
+              },
+              "filter": {
+                "name": "Ignora eventos que eu recusei",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{join(map(8.attendees; \"responseStatus\"; \"self\"; \"true\"); \",\")}}",
+                      "o": "text:notcontain",
+                      "b": "declined"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1200,
+                  "y": 0,
+                  "name": "🧾 Juntar eventos numa lista HTML"
+                }
+              }
+            },
+            {
+              "id": 10,
+              "module": "util:SetVariables",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "variables": [
+                  {
+                    "name": "agenda_ok",
+                    "value": "sim"
+                  },
+                  {
+                    "name": "agenda_itens",
+                    "value": "{{9.text}}"
+                  },
+                  {
+                    "name": "agenda_qtd",
+                    "value": "{{if(length(9.text) > 0; length(split(9.text; newline)); 0)}}"
+                  },
+                  {
+                    "name": "agenda_hoje",
+                    "value": "{{if(length(9.text) > 0; length(split(9.text; \">Hoje</span>\")) - 1; 0)}}"
+                  },
+                  {
+                    "name": "provas_semana",
+                    "value": "{{if(length(9.text) > 0; length(split(9.text; \"📝\")) - 1; 0)}}"
+                  }
+                ],
+                "scope": "roundtrip"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1500,
+                  "y": 0,
+                  "name": "📌 Guardar agenda"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 11,
+              "module": "util:GetVariables",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "variables": [
+                  "clima_status",
+                  "clima_html",
+                  "emoji_clima",
+                  "agenda_ok",
+                  "agenda_itens",
+                  "agenda_qtd",
+                  "agenda_hoje",
+                  "provas_semana"
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 600,
+                  "y": 550,
+                  "name": "📥 Recuperar resultados das rotas"
+                }
+              }
+            },
+            {
+              "id": 12,
+              "module": "util:SetVariables",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "variables": [
+                  {
+                    "name": "assunto",
+                    "value": "{{ifempty(11.emoji_clima; \"🌤️\")}} Resumo de {{switch(formatDate(now; \"E\"; 1.fuso); \"1\"; \"seg\"; \"2\"; \"ter\"; \"3\"; \"qua\"; \"4\"; \"qui\"; \"5\"; \"sex\"; \"6\"; \"sáb\"; \"dom\")}}, {{formatDate(now; \"DD/MM\"; 1.fuso)}} · {{if(11.agenda_ok = \"sim\"; 11.agenda_hoje; \"?\")}} compromisso(s) hoje"
+                  },
+                  {
+                    "name": "html",
+                    "value": "<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='background:#eef2f7'><tr><td align='center' style='padding:28px 12px'><table role='presentation' width='600' cellpadding='0' cellspacing='0' style='width:100%;max-width:600px;background:#ffffff;border-radius:18px;font-family:Arial,Helvetica,sans-serif;color:#1f2937;line-height:1.45'><tr><td align='center' style='background:#3730a3;background-image:linear-gradient(135deg,#1e3a8a 0%,#7c3aed 100%);border-radius:18px 18px 0 0;padding:34px 24px 30px'><div style='font-size:44px;line-height:1'>{{ifempty(11.emoji_clima; \"🌤️\")}}</div><div style='font-size:26px;font-weight:bold;color:#ffffff;margin-top:12px'>Bom dia, {{1.nome}}!</div><div style='font-size:14px;color:#ddd6fe;margin-top:6px'>{{switch(formatDate(now; \"E\"; 1.fuso); \"1\"; \"segunda\"; \"2\"; \"terça\"; \"3\"; \"quarta\"; \"4\"; \"quinta\"; \"5\"; \"sexta\"; \"6\"; \"sábado\"; \"domingo\")}}, {{formatDate(now; \"DD/MM/YYYY\"; 1.fuso)}} · {{1.cidade_nome}}</div></td></tr><tr><td align='center' style='padding:28px 28px 6px'><div style='font-size:11px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:#6366f1'>Previsão do tempo</div><div style='font-size:20px;font-weight:bold;color:#0f172a;margin-top:4px'>🌦️ Clima em {{1.cidade_nome}}</div></td></tr><tr><td style='padding:10px 28px 22px'>{{if(toString(11.clima_status) = \"200\"; 11.clima_html; \"<div style='text-align:center'>⚠️ Não consegui obter a previsão do tempo agora.</div>\")}}</td></tr><tr><td style='padding:0 28px'><div style='height:1px;background:#e2e8f0'></div></td></tr><tr><td align='center' style='padding:24px 28px 6px'><div style='font-size:11px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:#6366f1'>Sua agenda</div><div style='font-size:20px;font-weight:bold;color:#0f172a;margin-top:4px'>📅 Hoje e próximos 7 dias</div></td></tr><tr><td style='padding:10px 28px 22px'>{{if(ifempty(11.provas_semana; 0) > 0; \"<table role='presentation' width='100%' cellpadding='0' cellspacing='0' bgcolor='#fef3c7' style='border-radius:12px'><tr><td align='center' style='padding:12px 14px'><span style='color:#92400e'><b>📝 Provas e trabalhos nos próximos 7 dias: \"; \"\")}}{{if(ifempty(11.provas_semana; 0) > 0; 11.provas_semana; \"\")}}{{if(ifempty(11.provas_semana; 0) > 0; \"</b></span></td></tr></table><div style='height:12px'></div>\"; \"\")}}<table role='presentation' width='100%' cellpadding='0' cellspacing='0'>{{if(11.agenda_ok = \"sim\"; ifempty(11.agenda_itens; \"<tr><td align='center' style='padding:16px 0'>Nada na agenda nos próximos 7 dias 🎯</td></tr>\"); \"<tr><td align='center' style='padding:16px 0'>⚠️ Não consegui ler a agenda — Google Agenda fora do ar ou conexão expirada.</td></tr>\")}}</table></td></tr><tr><td style='padding:0 28px'><div style='height:1px;background:#e2e8f0'></div></td></tr><tr><td align='center' style='padding:24px 28px 6px'><div style='font-size:11px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:#6366f1'>Saúde da automação</div><div style='font-size:20px;font-weight:bold;color:#0f172a;margin-top:4px'>🔎 Status das integrações</div></td></tr><tr><td align='center' style='padding:10px 28px 30px'><span style='display:inline-block;margin:4px;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:bold;background:{{if(11.agenda_ok = \"sim\"; \"#dcfce7\"; \"#fee2e2\")}};color:{{if(11.agenda_ok = \"sim\"; \"#166534\"; \"#991b1b\")}}'>{{if(11.agenda_ok = \"sim\"; \"✅\"; \"❌\")}} Google Agenda</span><span style='display:inline-block;margin:4px;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:bold;background:{{if(toString(11.clima_status) = \"200\"; \"#dcfce7\"; \"#fee2e2\")}};color:{{if(toString(11.clima_status) = \"200\"; \"#166534\"; \"#991b1b\")}}'>{{if(toString(11.clima_status) = \"200\"; \"✅\"; \"❌\")}} WeatherAPI · {{if(toString(11.clima_status) = \"200\"; \"200\"; ifempty(toString(11.clima_status); \"sem resposta\"))}}</span></td></tr></table><div style='font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#94a3b8;margin-top:16px;text-align:center'>Enviado automaticamente pelo Resumo Matinal · Make<br>execução {{executionId}}</div></td></tr></table>"
+                  }
+                ],
+                "scope": "roundtrip"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 900,
+                  "y": 550,
+                  "name": "🧱 Montar e-mail (assunto + HTML)"
+                }
+              }
+            },
+            {
+              "id": 13,
+              "module": "json:TransformToJSON",
+              "version": 1,
+              "parameters": {
+                "space": ""
+              },
+              "mapper": {
+                "object": "{{12.html}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1200,
+                  "y": 550,
+                  "name": "🔐 Escapar o HTML para JSON"
+                }
+              }
+            },
+            {
+              "id": 14,
+              "module": "http:ActionSendDataAPIKeyAuth",
+              "version": 3,
+              "parameters": {
+                "handleErrors": true
+              },
+              "mapper": {
+                "serializeUrl": false,
+                "headers": [],
+                "parseResponse": true,
+                "shareCookies": false,
+                "ca": "",
+                "rejectUnauthorized": true,
+                "followRedirect": true,
+                "useQuerystring": false,
+                "gzip": true,
+                "useMtls": false,
+                "followAllRedirects": false,
+                "url": "https://api.resend.com/emails",
+                "method": "post",
+                "qs": [],
+                "bodyType": "raw",
+                "contentType": "application/json",
+                "data": "{\"from\": \"Resumo Matinal <onboarding@resend.dev>\", \"to\": [\"{{1.email_destino}}\"], \"subject\": \"{{12.assunto}}\", \"html\": {{13.json}} }",
+                "timeout": 20
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1500,
+                  "y": 550,
+                  "name": "✉️ Resend · enviar e-mail"
+                }
+              },
+              "onerror": [
+                {
+                  "id": 32,
+                  "module": "builtin:Break",
+                  "version": 1,
+                  "parameters": {},
+                  "mapper": {
+                    "retry": true,
+                    "count": "3",
+                    "interval": "15"
+                  },
+                  "metadata": {
+                    "designer": {
+                      "x": 1500,
+                      "y": 850
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "slots": null,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": true,
+      "freshVariables": false
+    },
+    "designer": {
+      "orphans": []
+    }
+  }
+}

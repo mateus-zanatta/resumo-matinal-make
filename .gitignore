@@ -1,0 +1,12 @@
+# segredos e configurações locais
+.env
+.env.*
+!.env.example
+
+# exportações cruas do Make (podem conter seu e-mail e IDs) — publique só a versão sanitizada
+make/*.export.json
+make/*-original.json
+
+# sistema
+.DS_Store
+Thumbs.db
