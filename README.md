@@ -9,9 +9,7 @@ Todo dia às 7h chega no meu e-mail um resumo com **o clima do dia**, **a minha 
 
 ## 1. Sobre o projeto e problema resolvido
 
-✏️
-
-Toda manhã eu repetir o mesmo ritual: abrir o app do tempo para decidir casaco e guarda-chuva (em Pelotas o clima muda muito ao longo do dia) e abrir o Google Agenda, onde eu anoto as provas e os trabalhos da faculdade, rolando a semana para ver o que vinha pela frente. Era manual, repetitivo, e uma entrega podia passar batido.
+Toda manhã eu repetia o mesmo ritual: abrir o app do tempo para decidir casaco e guarda-chuva (em Pelotas o clima muda muito ao longo do dia) e abrir o Google Agenda, onde eu anoto as provas e os trabalhos da faculdade, rolando a semana para ver o que vinha pela frente. Era manual, repetitivo, e uma entrega podia passar batido.
 
 O **Resumo Matinal** junta tudo numa mensagem só, que chega sozinha às 7h:
 
@@ -45,7 +43,6 @@ flowchart LR
 ```
 
 ![Cenário no Make](docs/img/cenario-make.png)
-✏️ *Adicione aqui o print do cenário no editor do Make.*
 
 **Como os dados trafegam**
 
@@ -99,8 +96,6 @@ O passo a passo completo, com solução de problemas, está em [`docs/CONFIGURAC
 **Custo:** cerca de 13 créditos por execução → ~390 créditos/mês, dentro dos 1.000 do plano Free.
 
 ## 5. Demonstração (resultados)
-
-✏️ *Substitua pelos prints reais.*
 
 | E-mail recebido | Execução no Make |
 |---|---|
